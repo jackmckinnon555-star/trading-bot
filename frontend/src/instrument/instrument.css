@@ -1,0 +1,403 @@
+/* ════════════════════════════════════════════════════════════════════════
+ * P.94 — instrument shell styling.
+ *
+ * Everything here is scoped under `[data-view="instrument"]`, which
+ * `useAppearance` sets only while the instrument shell is active. Classic
+ * never sees a single one of these rules.
+ *
+ * The highest-leverage rule in the file is the `.panel` restyle: Panel.tsx
+ * is used 83 times across 57 files, so reshaping it reshapes every card in
+ * the app at once. That is what makes whole-dashboard coverage tractable —
+ * the ten true instruments are purpose-built, and the long tail inherits
+ * the world palette and the instrument frame for free.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/* ── the frame every panel wears in the instrument shell ─────────────── */
+[data-view="instrument"] .panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-panel);
+}
+
+[data-view="instrument"] .panel-header {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-tertiary);
+}
+
+/* Numerals are the point of an instrument: lock them to tabular mono. */
+[data-view="instrument"] .num,
+[data-view="instrument"] .ins-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── cluster layout ─────────────────────────────────────────────────── */
+.ins-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+}
+
+/* The Basic T: one focal instrument dead centre, tapes either side. */
+.ins-t {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 210px;
+  gap: var(--sp-3);
+}
+.ins-t-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.ins-t-centre,
+.ins-t-right {
+  min-width: 0;
+}
+
+.ins-bottom {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 300px;
+  gap: var(--sp-3);
+}
+.ins-bottom > * {
+  min-width: 0;
+}
+
+@media (max-width: 1080px) {
+  .ins-t {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ins-t-centre {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .ins-bottom {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 680px) {
+  .ins-t {
+    grid-template-columns: 1fr;
+  }
+  .ins-cluster {
+    padding: var(--sp-2);
+  }
+}
+
+/* ── card + header ──────────────────────────────────────────────────── */
+.ins-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-md);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-panel);
+  padding: var(--sp-3);
+  min-width: 0;
+}
+.ins-h {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  margin-bottom: var(--sp-2);
+}
+.ins-twin-btn {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+  cursor: pointer;
+}
+.ins-twin-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+/* ── the twin table every instrument keeps ──────────────────────────── */
+.ins-tw {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.ins-tw th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  padding: 2px 6px 4px 0;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+.ins-tw td {
+  padding: 4px 6px 4px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.ins-tw td.r,
+.ins-tw th.r {
+  text-align: right;
+}
+.ins-scroll {
+  max-height: 240px;
+  overflow: auto;
+}
+
+/* ── the hero numeral ───────────────────────────────────────────────── */
+.ins-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ins-hero {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0 0;
+}
+.ins-hero.pos {
+  color: var(--pos);
+}
+.ins-hero.neg {
+  color: var(--neg);
+}
+.ins-hero.flat {
+  color: var(--text-primary);
+}
+[data-world="night"] .ins-hero.pos,
+[data-world="night"] .ins-hero.neg {
+  text-shadow: var(--glow);
+}
+[data-world="phosphor"] .ins-hero {
+  color: var(--text-primary);
+  text-shadow: var(--glow);
+}
+.ins-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.ins-sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-base);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+  text-align: center;
+}
+.ins-sub b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.ins-foot {
+  display: flex;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.ins-foot b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* The degraded-feed ladder: suspect numerals go yellow but stay readable.
+ * Higher specificity than .ins-hero.pos so it wins without !important. */
+[data-view="instrument"].feed-suspect .ins-hero,
+[data-view="instrument"].feed-suspect .ins-suspect {
+  color: var(--warn);
+}
+
+/* ── chips / lamps ──────────────────────────────────────────────────── */
+.ins-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 3px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.ins-lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  display: inline-block;
+  flex: 0 0 8px;
+}
+.ins-chip.engaged {
+  color: var(--pos);
+  border-color: var(--pos);
+  font-weight: 600;
+}
+.ins-chip.engaged .ins-lamp {
+  background: var(--pos);
+}
+.ins-chip.armed {
+  color: var(--text-primary);
+}
+.ins-chip.armed .ins-lamp {
+  background: transparent;
+}
+.ins-chip.locked {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.ins-chip.locked .ins-lamp {
+  background: var(--amber);
+  border-radius: 50%;
+}
+.ins-chip.blocked {
+  color: var(--text-tertiary);
+  border-style: dashed;
+}
+
+/* ── breaker board ──────────────────────────────────────────────────── */
+.ins-brk {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--sp-2);
+}
+.ins-tile {
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-sm);
+  background: var(--bg-panel-elevated);
+  padding: var(--sp-2);
+  min-width: 0;
+}
+.ins-tile-id {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ins-tile-state {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+.ins-tile-stats {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+/* The "sample too small to grade" slot — the honesty mandate needs this
+ * legible, so it uses the measured --noref, never a faded tertiary. */
+.ins-noref {
+  color: var(--noref);
+}
+
+/* ── annunciations ──────────────────────────────────────────────────── */
+.ins-alerts {
+  list-style: none;
+  max-height: 262px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  margin: 0;
+  padding: 0;
+}
+.ins-alerts li {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+}
+.ins-alerts li .at {
+  color: var(--text-tertiary);
+  flex: 0 0 46px;
+}
+.ins-alerts li.warn {
+  color: var(--amber);
+}
+.ins-alerts li.crit {
+  color: var(--neg);
+  font-weight: 600;
+}
+
+/* ── decision track ─────────────────────────────────────────────────── */
+.ins-track-svg {
+  width: 100%;
+  height: 132px;
+}
+.ins-feed {
+  max-height: 240px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.ins-feed .row {
+  display: flex;
+  gap: var(--sp-2);
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: baseline;
+}
+.ins-feed .row .t {
+  color: var(--text-tertiary);
+  flex: 0 0 46px;
+}
+.ins-feed .row .g {
+  flex: 0 0 14px;
+  text-align: center;
+}
+
+.ins-empty {
+  color: var(--text-tertiary);
+  font-size: var(--fs-sm);
+  padding: var(--sp-2) 4px;
+  font-family: var(--font-mono);
+}
+
+/* ── the "everything else" band ─────────────────────────────────────── */
+.ins-rest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.ins-note {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  line-height: var(--lh-relaxed);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--sp-2);
+}

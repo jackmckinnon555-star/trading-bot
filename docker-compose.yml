@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    ports: ["8000:8000"]
+    volumes:
+      - ./data:/app/data
+      - ./backend:/app
+    environment:
+      - ALPACA_KEY=${ALPACA_KEY}
+      - ALPACA_SECRET=${ALPACA_SECRET}
+      - ALPACA_PAPER=${ALPACA_PAPER:-true}
+      - ANTHROPIC_KEY=${ANTHROPIC_KEY}
+      - FINNHUB_KEY=${FINNHUB_KEY}
+      - DATABASE_URL=sqlite+aiosqlite:///./data/trading.db
+      # P.99 — keep the audit log, reports and flags beside the dev DB (the
+      # app refuses a separate DATABASE_URL without TRA_DATA_DIR).
+      - TRA_DATA_DIR=/app/data/userdata
+      - TZ=America/New_York
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    command: uv run uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000
+
+  frontend:
+    build: ./frontend
+    ports: ["5173:5173"]
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: pnpm dev --host 0.0.0.0
+    depends_on: [backend]

@@ -1,0 +1,13 @@
+[
+  {"symbol": "AAOI", "sector": "SEMIS", "market_cap_usd": 600000000, "avg_dollar_volume_5d": 50000000, "runner_tags": ["earnings"]},
+  {"symbol": "NVAX", "sector": "BIOTECH", "market_cap_usd": 800000000, "avg_dollar_volume_5d": 80000000, "runner_tags": ["fda"]},
+  {"symbol": "CLOV", "sector": "HEALTHTECH", "market_cap_usd": 500000000, "avg_dollar_volume_5d": 8000000, "runner_tags": ["meme"]},
+  {"symbol": "MARA", "sector": "CRYPTO", "market_cap_usd": 1500000000, "avg_dollar_volume_5d": 200000000, "runner_tags": ["crypto"]},
+  {"symbol": "RIOT", "sector": "CRYPTO", "market_cap_usd": 1500000000, "avg_dollar_volume_5d": 150000000, "runner_tags": ["crypto"]},
+  {"symbol": "IONQ", "sector": "QUANTUM", "market_cap_usd": 1800000000, "avg_dollar_volume_5d": 80000000, "runner_tags": ["ai", "quantum"]},
+  {"symbol": "RKLB", "sector": "SPACE", "market_cap_usd": 1500000000, "avg_dollar_volume_5d": 60000000, "runner_tags": ["space"]},
+  {"symbol": "SOUN", "sector": "AI", "market_cap_usd": 1200000000, "avg_dollar_volume_5d": 80000000, "runner_tags": ["ai"]},
+  {"symbol": "LCID", "sector": "EV", "market_cap_usd": 1800000000, "avg_dollar_volume_5d": 150000000, "runner_tags": ["ev"]},
+  {"symbol": "INNO", "sector": "DIVERSIFIED", "market_cap_usd": 200000000, "avg_dollar_volume_5d": 20000000, "runner_tags": ["runner"]},
+  {"symbol": "OPEN", "sector": "REALESTATE", "market_cap_usd": 1500000000, "avg_dollar_volume_5d": 100000000, "runner_tags": ["runner"]}
+]

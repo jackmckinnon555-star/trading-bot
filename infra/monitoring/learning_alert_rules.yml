@@ -1,0 +1,105 @@
+# Prometheus alert rules for the learning architecture (P.29 / §P.28.D1).
+#
+# Severity ladder:
+#   page    — phone + Slack #urgent (kill, daily-loss, broker-down)
+#   critical — Slack #ops (audit-chain-broken, dead-loop, LLM cap)
+#   warn    — digest 4× daily (factor-mute pattern, neg fork verdicts)
+#   info    — daily Slack #log (Tier-2 summary)
+
+groups:
+  - name: learning_critical
+    rules:
+      # PAGE — 24/7 immediate
+      - alert: KillSwitchEngaged
+        expr: increase(audit_action_total{action="KILL_SWITCH_ENGAGED"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: page
+        annotations:
+          summary: "Kill switch engaged"
+          description: "Operator review required. All positions force-flat."
+
+      - alert: DrawdownThrottleKill
+        expr: drawdown_throttle_active_level >= 3
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "Drawdown reached 10% kill threshold"
+          description: "Throttle engaged 7-day lockout. Operator unlock required."
+
+      # CRITICAL — Slack #ops, RTH only
+      - alert: AuditChainBroken
+        expr: audit_chain_verify_failures_total > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Audit chain integrity check failed"
+          description: "verify_chain returned False. Manual investigation required."
+
+      - alert: LifespanTaskDead
+        # Heartbeat older than 2h indicates a dead loop.
+        expr: time() - lifespan_task_heartbeat_unix_ts > 7200
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Periodic task heartbeat stale"
+          description: "Loop {{ $labels.task_name }} hasn't ticked in > 2h."
+
+      - alert: LlmFeatureCapHit
+        expr: llm_spend_usd_30d >= 250
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM spend at $250/30d cap"
+          description: "Tier-4 calls auto-disabled by governor."
+
+      - alert: Tier4ParseErrorsRising
+        expr: rate(tier_4_parse_errors_total[1h]) > 0.1
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tier-4 strict-JSON parse errors > 0.1/h"
+          description: "Claude output drift suspected."
+
+      # WARN — digest 4× daily
+      - alert: WalkForwardRevertsHigh
+        expr: rate(walk_forward_reverts_total[7d]) > 2
+        for: 1h
+        labels:
+          severity: warn
+        annotations:
+          summary: "Walk-forward CV reverting > 2/week"
+          description: "Tier-2 may be systematically overfitting."
+
+      - alert: CounterfactualNegativeVerdictRate
+        expr: rate(counterfactual_forks_collapsed_total[7d]) > 0
+        for: 24h
+        labels:
+          severity: warn
+        annotations:
+          summary: "Counterfactual fork verdicts trending negative"
+          description: "Operator decisions may be costing P&L vs proposed."
+
+      - alert: FreezeWindowsBlockingMany
+        expr: rate(freeze_window_blocks_total[24h]) > 5
+        for: 24h
+        labels:
+          severity: warn
+        annotations:
+          summary: "Freeze windows blocking > 5 tunes/day"
+          description: "Operator may want to review whether freezes are still needed."
+
+      # INFO — daily summary
+      - alert: DailyTier2Summary
+        expr: vector(1)
+        for: 1d
+        labels:
+          severity: info
+        annotations:
+          summary: "Daily Tier-2 summary"
+          description: "Routine cadence digest."

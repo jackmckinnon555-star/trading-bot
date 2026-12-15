@@ -1,0 +1,205 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "iteration": 1716000000000,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "Tier-2 proposals (cumulative)",
+      "type": "stat",
+      "id": 1,
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 0},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "tier_2_proposals_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Tier-2 applied",
+      "type": "stat",
+      "id": 2,
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 0},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "tier_2_applied_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Tier-2 rejected by Tier-5",
+      "type": "stat",
+      "id": 3,
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 0},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "tier_2_rejected_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Drawdown throttle level",
+      "type": "stat",
+      "id": 4,
+      "gridPos": {"h": 6, "w": 6, "x": 18, "y": 0},
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "yellow", "value": 1},
+              {"color": "orange", "value": 2},
+              {"color": "red", "value": 3}
+            ]
+          }
+        }
+      },
+      "targets": [
+        {"expr": "drawdown_throttle_active_level", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Tier-3 lifecycle actions",
+      "type": "timeseries",
+      "id": 5,
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 6},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "tier_3_actions_total", "refId": "A"},
+        {"expr": "correlation_cuts_total", "refId": "B", "legendFormat": "correlation cuts"}
+      ]
+    },
+    {
+      "title": "Walk-forward CV outcomes",
+      "type": "timeseries",
+      "id": 6,
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 6},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "walk_forward_keeps_total", "refId": "A", "legendFormat": "kept"},
+        {"expr": "walk_forward_reverts_total", "refId": "B", "legendFormat": "reverted"}
+      ]
+    },
+    {
+      "title": "Tier-4 LLM calls + parse errors",
+      "type": "timeseries",
+      "id": 7,
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 14},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "tier_4_calls_total", "refId": "A", "legendFormat": "calls"},
+        {"expr": "tier_4_parse_errors_total", "refId": "B", "legendFormat": "parse errors"},
+        {"expr": "tier_4_proposals_queued_total", "refId": "C", "legendFormat": "queued"}
+      ]
+    },
+    {
+      "title": "Tier-5 backtest verdicts",
+      "type": "timeseries",
+      "id": 8,
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 14},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "tier_5_verdict_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "LLM spend (trailing 30d, USD)",
+      "type": "stat",
+      "id": 9,
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 22},
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "yellow", "value": 200},
+              {"color": "red", "value": 250}
+            ]
+          }
+        }
+      },
+      "targets": [
+        {"expr": "llm_spend_usd_30d", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Audit chain verify failures",
+      "type": "stat",
+      "id": 10,
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 22},
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              {"color": "green", "value": 0},
+              {"color": "red", "value": 1}
+            ]
+          }
+        }
+      },
+      "targets": [
+        {"expr": "audit_chain_verify_failures_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Counterfactual fork verdicts",
+      "type": "timeseries",
+      "id": 11,
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 22},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "counterfactual_forks_opened_total", "refId": "A", "legendFormat": "opened"},
+        {"expr": "counterfactual_forks_collapsed_total", "refId": "B", "legendFormat": "collapsed"}
+      ]
+    },
+    {
+      "title": "Snapshot rows written",
+      "type": "stat",
+      "id": 12,
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 28},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "learning_snapshots_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Freeze window blocks",
+      "type": "stat",
+      "id": 13,
+      "gridPos": {"h": 6, "w": 6, "x": 6, "y": 28},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "freeze_window_blocks_total", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Periodic-task heartbeats (last tick unix ts)",
+      "type": "table",
+      "id": 14,
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+      "datasource": "Prometheus",
+      "targets": [
+        {"expr": "lifespan_task_heartbeat_unix_ts", "refId": "A", "format": "table", "instant": true}
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "tags": ["trading-bot", "learning"],
+  "templating": {"list": []},
+  "time": {"from": "now-24h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Trading Bot — Learning Architecture",
+  "uid": "trading-bot-learning",
+  "version": 1,
+  "weekStart": ""
+}

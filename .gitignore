@@ -1,0 +1,52 @@
+# Trading bot — ignore data, secrets, build artifacts
+
+# Secrets
+.env
+.env.local
+.env.*.local
+# P.49 — built-in Alpaca DATA-only key (paper), injected at build time.
+# Never commit the real-valued file; the .example stays tracked as docs.
+backend/app/defaults/builtin_data_key.json
+
+# Data (DB, backups, logs, audit, simulator outputs)
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs
+*.log
+
+# Profiling outputs
+data/profiles/
+
+# Archive blobs (one-off)
+backup_all_60_designs/
+*.zip

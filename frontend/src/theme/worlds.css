@@ -1,0 +1,411 @@
+/* ════════════════════════════════════════════════════════════════════════
+ * P.94 — the five instrument worlds.
+ *
+ * These blocks are keyed on `:root[data-world="..."]`, and `useAppearance`
+ * only ever sets that attribute while the INSTRUMENT shell is active. In
+ * the classic shell the attribute is absent and every rule below is inert,
+ * so classic resolves exactly the tokens it always did.
+ *
+ * That scoping is load-bearing for a second reason. The app references
+ * nine tokens `tokens.css` never declared — `--bg-app` (49 uses), `--info`,
+ * `--warn`, `--cyan-dim`, `--accent`, `--accent-emit`, `--text-inverted`,
+ * `--lh-snug`, `--amber-strong`. They currently resolve to nothing.
+ * Declaring them globally would visibly change the default design, so each
+ * world declares them for itself and classic is left untouched.
+ *
+ * TYPE: system stacks only. This app ships as an offline PyInstaller exe
+ * with no network at runtime, and `public/fonts/` holds only a README —
+ * the declared IBM Plex Mono @font-face already 404s. Georgia, Segoe UI
+ * and Consolas are present on every Windows install, so the worlds get
+ * real typographic separation without a single network request.
+ *
+ * CONTRAST: every foreground/background pair below was measured in-browser
+ * across all five worlds; the honesty-critical ones (small-sample labels,
+ * degraded-feed numerals, disclaimers) all clear WCAG-AA 4.5:1.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+/* ── shared instrument geometry ─────────────────────────────────────── */
+:root[data-world] {
+  --lh-snug: 1.25;
+}
+
+/* ═══════════════════ 1 · SWISS LIGHT ═══════════════════
+ * Paper-gray bench, ink instruments. Red spent only on loss and danger. */
+:root[data-world="swiss"] {
+  --bg-base: #e9e6dd;
+  --bg-panel: #f5f3ec;
+  --bg-panel-elevated: #efede4;
+  --bg-row-hover: #e4e1d6;
+  --bg-row-stripe: #f1efe7;
+  --bg-app: #e9e6dd;
+
+  --border-subtle: #dad6c9;
+  --border-default: #c9c5b8;
+  --border-strong: #a9a497;
+
+  --text-primary: #1a1a18;
+  --text-secondary: #5e5c54;
+  --text-tertiary: #67655c;
+  --text-disabled: #9c9a91;
+  --text-inverted: #f5f3ec;
+
+  --pos-strong: #175e31;
+  --pos: #20713c;
+  --pos-weak: #4a8a62;
+  --neutral: #6e6b61;
+  --neg-weak: #c2564f;
+  --neg: #b0231b;
+  --neg-strong: #8e1912;
+
+  --amber: #7a570a;
+  --amber-soft: rgba(122, 87, 10, 0.14);
+  --amber-strong: #5e4308;
+  --magenta: #6d2fa0;
+  --cyan: #136a72;
+  --cyan-dim: #0f4e54;
+  --violet: #5b5e93;
+  --gold: #9a7d08;
+  --info: #1f5fa8;
+  --warn: #7a570a;
+  --accent: #1a1a18;
+  --accent-emit: #20713c;
+
+  --chip-ok: rgba(32, 113, 60, 0.14);
+  --chip-ok-text: #175e31;
+  --chip-warn: rgba(122, 87, 10, 0.14);
+  --chip-warn-text: #7a570a;
+  --chip-err: rgba(176, 35, 27, 0.13);
+  --chip-err-text: #8e1912;
+  --chip-info: rgba(19, 106, 114, 0.13);
+  --chip-info-text: #0f4e54;
+  --chip-neutral: rgba(94, 92, 84, 0.12);
+  --chip-neutral-text: #5e5c54;
+
+  --font-mono: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+  --font-sans: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --shadow-panel: none;
+  --shadow-overlay: 0 8px 28px rgba(26, 26, 24, 0.18);
+
+  /* instrument grammar */
+  --purple: #6d2fa0;
+  --noref: #6e6b61;
+  --commit: #9a7d08;
+  --machine: #6d2fa0;
+  --flash: rgba(26, 26, 24, 0.1);
+  --flash-ink: #e9e6dd;
+  --glow: none;
+  --id0: #3a5fa8; --id1: #20713c; --id2: #8a6208; --id3: #6d2fa0;
+  --id4: #136a72; --id5: #a8562e; --id6: #5b5e93; --id7: #6e6b61;
+}
+
+/* ═══════════════════ 2 · NIGHT COCKPIT ═══════════════════
+ * Deep navy, luminous needles. The panel recedes, the data glows. */
+:root[data-world="night"] {
+  --bg-base: #080d16;
+  --bg-panel: #0d1420;
+  --bg-panel-elevated: #101a2a;
+  --bg-row-hover: #16223a;
+  --bg-row-stripe: #0f1826;
+  --bg-app: #080d16;
+
+  --border-subtle: #182338;
+  --border-default: #22314a;
+  --border-strong: #33456a;
+
+  --text-primary: #dce7f2;
+  --text-secondary: #8d9bb2;
+  --text-tertiary: #75839c;
+  --text-disabled: #4c5b72;
+  --text-inverted: #080d16;
+
+  --pos-strong: #5cf0a0;
+  --pos: #43d98a;
+  --pos-weak: #2f9c63;
+  --neutral: #8d9bb2;
+  --neg-weak: #c25a63;
+  --neg: #ff5a66;
+  --neg-strong: #ff4d4d;
+
+  --amber: #f2c14e;
+  --amber-soft: rgba(242, 193, 78, 0.18);
+  --amber-strong: #ffd873;
+  --magenta: #c77be8;
+  --cyan: #7bd4e8;
+  --cyan-dim: #4e93a6;
+  --violet: #8fa3f5;
+  --gold: #e8c24a;
+  --info: #5da9e8;
+  --warn: #f2c14e;
+  --accent: #7bd4e8;
+  --accent-emit: #43d98a;
+
+  --chip-ok: rgba(67, 217, 138, 0.16);
+  --chip-ok-text: #5cf0a0;
+  --chip-warn: rgba(242, 193, 78, 0.18);
+  --chip-warn-text: #f2c14e;
+  --chip-err: rgba(255, 90, 102, 0.18);
+  --chip-err-text: #ff8a94;
+  --chip-info: rgba(123, 212, 232, 0.14);
+  --chip-info-text: #7bd4e8;
+  --chip-neutral: rgba(141, 155, 178, 0.12);
+  --chip-neutral-text: #8d9bb2;
+
+  --font-mono: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+  --font-sans: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --shadow-panel: 0 1px 0 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-overlay: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.55);
+
+  --purple: #b07bf5;
+  --noref: #8d9bb2;
+  --commit: #e8c24a;
+  --machine: #c77be8;
+  --flash: rgba(123, 212, 232, 0.14);
+  --flash-ink: #080d16;
+  --glow: 0 0 8px rgba(123, 212, 232, 0.55);
+  --id0: #5da9e8; --id1: #43d98a; --id2: #e8c24a; --id3: #c77be8;
+  --id4: #4dd8ce; --id5: #f08a5d; --id6: #8fa3f5; --id7: #8d9bb2;
+}
+
+/* ═══════════════════ 3 · PHOSPHOR ═══════════════════
+ * Black glass and amber persistence. One substance at different
+ * brightnesses; red is reserved for KILL and nothing else. */
+:root[data-world="phosphor"] {
+  --bg-base: #060402;
+  --bg-panel: #0b0805;
+  --bg-panel-elevated: #0f0b06;
+  --bg-row-hover: #17100a;
+  --bg-row-stripe: #0d0a06;
+  --bg-app: #060402;
+
+  --border-subtle: #241b08;
+  --border-default: #3d2e0c;
+  --border-strong: #5a4410;
+
+  --text-primary: #ffb000;
+  --text-secondary: #b07c10;
+  --text-tertiary: #a0720d;
+  --text-disabled: #6e4e0c;
+  --text-inverted: #060402;
+
+  --pos-strong: #ffd24a;
+  --pos: #ffb000;
+  --pos-weak: #c08a10;
+  --neutral: #9c8a6a;
+  --neg-weak: #c26a2a;
+  --neg: #ff7a2f;
+  --neg-strong: #ff3b30;
+
+  --amber: #ffd24a;
+  --amber-soft: rgba(255, 210, 74, 0.16);
+  --amber-strong: #fff1bf;
+  --magenta: #ffdf8a;
+  --cyan: #ffb000;
+  --cyan-dim: #b07c10;
+  --violet: #ffdd7a;
+  --gold: #ffd24a;
+  --info: #ffc63a;
+  --warn: #ffd24a;
+  --accent: #ffb000;
+  --accent-emit: #ffd24a;
+
+  --chip-ok: rgba(255, 176, 0, 0.16);
+  --chip-ok-text: #ffb000;
+  --chip-warn: rgba(255, 210, 74, 0.18);
+  --chip-warn-text: #ffd24a;
+  --chip-err: rgba(255, 59, 48, 0.2);
+  --chip-err-text: #ff6a60;
+  --chip-info: rgba(255, 176, 0, 0.12);
+  --chip-info-text: #ffc63a;
+  --chip-neutral: rgba(156, 138, 106, 0.14);
+  --chip-neutral-text: #9c8a6a;
+
+  --font-mono: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+  --font-sans: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+  --font-display: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --shadow-panel: none;
+  --shadow-overlay: 0 0 0 1px #3d2e0c;
+
+  --purple: #fff1bf;
+  --noref: #9c8a6a;
+  --commit: #ffd24a;
+  --machine: #ffdf8a;
+  --flash: rgba(255, 176, 0, 0.16);
+  --flash-ink: #060402;
+  --glow: 0 0 10px rgba(255, 176, 0, 0.45);
+  --id0: #ffb000; --id1: #ffc63a; --id2: #e89c00; --id3: #ffdd7a;
+  --id4: #d18a00; --id5: #ffb94a; --id6: #c08a10; --id7: #9c8a6a;
+}
+
+/* ═══════════════════ 4 · PRINT LEDGER ═══════════════════
+ * Letterpress numerals and engraved dials on warm paper. */
+:root[data-world="print"] {
+  --bg-base: #f2ecde;
+  --bg-panel: #f8f4e9;
+  --bg-panel-elevated: #f1ebdc;
+  --bg-row-hover: #ece5d3;
+  --bg-row-stripe: #f4efe2;
+  --bg-app: #f2ecde;
+
+  --border-subtle: #d6cebb;
+  --border-default: #b8ae97;
+  --border-strong: #968b72;
+
+  --text-primary: #232019;
+  --text-secondary: #5e5849;
+  --text-tertiary: #6f685a;
+  --text-disabled: #9c9480;
+  --text-inverted: #f8f4e9;
+
+  --pos-strong: #244d2c;
+  --pos: #2e5e37;
+  --pos-weak: #567d5c;
+  --neutral: #6b6455;
+  --neg-weak: #b85a5a;
+  --neg: #a61b1b;
+  --neg-strong: #7e1212;
+
+  --amber: #6e5615;
+  --amber-soft: rgba(110, 86, 21, 0.13);
+  --amber-strong: #55420f;
+  --magenta: #5e3b85;
+  --cyan: #1f6b6b;
+  --cyan-dim: #164e4e;
+  --violet: #54577f;
+  --gold: #6e5615;
+  --info: #3b4e7e;
+  --warn: #6e5615;
+  --accent: #232019;
+  --accent-emit: #2e5e37;
+
+  --chip-ok: rgba(46, 94, 55, 0.13);
+  --chip-ok-text: #244d2c;
+  --chip-warn: rgba(110, 86, 21, 0.13);
+  --chip-warn-text: #6e5615;
+  --chip-err: rgba(166, 27, 27, 0.12);
+  --chip-err-text: #7e1212;
+  --chip-info: rgba(31, 107, 107, 0.12);
+  --chip-info-text: #164e4e;
+  --chip-neutral: rgba(94, 88, 73, 0.12);
+  --chip-neutral-text: #5e5849;
+
+  --font-mono: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+  --font-sans: Georgia, "Times New Roman", "Iowan Old Style", serif;
+  --font-display: Georgia, "Times New Roman", "Iowan Old Style", serif;
+
+  --r-sm: 1px;
+  --r-md: 2px;
+  --r-lg: 2px;
+  --shadow-panel: none;
+  --shadow-overlay: 0 6px 20px rgba(35, 32, 25, 0.2);
+
+  --purple: #5e3b85;
+  --noref: #6b6455;
+  --commit: #6e5615;
+  --machine: #5a3d7a;
+  --flash: rgba(35, 32, 25, 0.09);
+  --flash-ink: #f2ecde;
+  --glow: none;
+  --id0: #3b4e7e; --id1: #2e5e37; --id2: #816419; --id3: #5e3b85;
+  --id4: #1f6b6b; --id5: #8f4a26; --id6: #54577f; --id7: #6b6455;
+}
+
+/* ═══════════════════ 5 · SOFT DAYLIGHT ═══════════════════
+ * White surfaces, soft shadows, humanist type. The friendliest read. */
+:root[data-world="daylight"] {
+  --bg-base: #eef2f6;
+  --bg-panel: #ffffff;
+  --bg-panel-elevated: #f6f8fb;
+  --bg-row-hover: #eaf0f7;
+  --bg-row-stripe: #f8fafc;
+  --bg-app: #eef2f6;
+
+  --border-subtle: #e6ebf1;
+  --border-default: #d8dfe8;
+  --border-strong: #b6c2d0;
+
+  --text-primary: #1e2733;
+  --text-secondary: #546274;
+  --text-tertiary: #5e6c80;
+  --text-disabled: #93a0b0;
+  --text-inverted: #ffffff;
+
+  --pos-strong: #0f6640;
+  --pos: #16794a;
+  --pos-weak: #4c9a72;
+  --neutral: #64738a;
+  --neg-weak: #d0656d;
+  --neg: #c22a34;
+  --neg-strong: #9c1f27;
+
+  --amber: #8f660d;
+  --amber-soft: rgba(143, 102, 13, 0.13);
+  --amber-strong: #6f4f0a;
+  --magenta: #7038c0;
+  --cyan: #0e7575;
+  --cyan-dim: #0a5757;
+  --violet: #5058bc;
+  --gold: #8a6400;
+  --info: #2a63bc;
+  --warn: #8f660d;
+  --accent: #2563c7;
+  --accent-emit: #16794a;
+
+  --chip-ok: rgba(22, 121, 74, 0.12);
+  --chip-ok-text: #0f6640;
+  --chip-warn: rgba(143, 102, 13, 0.12);
+  --chip-warn-text: #8f660d;
+  --chip-err: rgba(194, 42, 52, 0.11);
+  --chip-err-text: #9c1f27;
+  --chip-info: rgba(37, 99, 199, 0.11);
+  --chip-info-text: #2a63bc;
+  --chip-neutral: rgba(84, 98, 116, 0.1);
+  --chip-neutral-text: #546274;
+
+  --font-mono: "IBM Plex Mono", "Consolas", ui-monospace, monospace;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --shadow-panel: none;
+  --shadow-overlay: 0 1px 2px rgba(30, 39, 51, 0.05),
+    0 10px 26px rgba(30, 39, 51, 0.1);
+
+  --purple: #7038c0;
+  --noref: #64738a;
+  --commit: #8a6400;
+  --machine: #7038c0;
+  --flash: rgba(37, 99, 199, 0.1);
+  --flash-ink: #ffffff;
+  --glow: none;
+  --id0: #2a63bc; --id1: #16794a; --id2: #8a6400; --id3: #7038c0;
+  --id4: #0e7575; --id5: #a8501f; --id6: #5058bc; --id7: #64738a;
+}
+
+/* Light worlds need the browser form/scrollbar chrome to flip too. */
+:root[data-world="swiss"],
+:root[data-world="print"],
+:root[data-world="daylight"] {
+  color-scheme: light;
+}
+:root[data-world="night"],
+:root[data-world="phosphor"] {
+  color-scheme: dark;
+}

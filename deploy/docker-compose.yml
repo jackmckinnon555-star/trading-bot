@@ -1,0 +1,72 @@
+# TRA Trading — production cloud compose (P.55).
+#
+# This is the DEPLOY compose for a 24/7 VPS. The repo-root
+# docker-compose.yml is the DEV compose (bind-mounts source, runs
+# Vite) — do not use that one on a server.
+#
+# Usage (on the VM, from the repo's deploy/ directory):
+#   cp .env.example .env   # then fill it in
+#   docker compose up -d --build
+#
+# Topology: `app` is never published directly — Caddy terminates TLS
+# on 80/443 (automatic Let's Encrypt for $DOMAIN) and reverse-proxies
+# to app:8000 over the internal network. Dashboard auth lives in the
+# app itself (TRA_DASHBOARD_PASSWORD — required for any public bind).
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # All persistent state lands on the named volume. HOME=/data
+      # points platformdirs (backups, flags, logs) at the volume too.
+      HOME: /data
+      DATABASE_URL: "sqlite+aiosqlite:////data/trading.db"
+      # P.99 — the app refuses a separate DATABASE_URL unless its data folder
+      # is isolated too. Here the per-user folder already lives on the
+      # tra_data volume (HOME=/data), so opt in to it explicitly rather than
+      # moving existing state (audit log, backups, flags, reports).
+      TRA_ALLOW_DEFAULT_DATA_DIR: "1"
+      REPORTS_OUTPUT_DIR: "/data/reports"
+      HOST: "0.0.0.0"
+      PORT: "8000"
+    volumes:
+      - tra_data:/data
+    expose:
+      - "8000"
+    healthcheck:
+      # python:3.12-slim has no wget/curl; use stdlib.
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/health', timeout=5).status == 200 else 1)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:?set DOMAIN in deploy/.env (e.g. bot.example.com)}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  tra_data:
+  caddy_data:
+  caddy_config:

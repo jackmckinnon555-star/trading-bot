@@ -1,0 +1,104 @@
+{
+  "annotations": {"list": []},
+  "title": "Trading Bot",
+  "uid": "trading-bot",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "timezone": "browser",
+  "time": {"from": "now-6h", "to": "now"},
+  "templating": {"list": []},
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Open positions",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "open_positions", "refId": "A"}]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Realized P&L today",
+      "gridPos": {"x": 4, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "realized_pnl_today", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Memory RSS (MB)",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "memory_rss_mb", "refId": "A"}]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Consecutive rejections",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "consecutive_rejections", "refId": "A"}]
+    },
+    {
+      "id": 5, "type": "stat", "title": "WS clients",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "ws_clients", "refId": "A"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Tick period (ms) p50/p99",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 8},
+      "targets": [
+        {"expr": "histogram_quantile(0.5, rate(tick_period_ms_bucket[1m]))", "refId": "p50", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.99, rate(tick_period_ms_bucket[1m]))", "refId": "p99", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Factor IC",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 8},
+      "targets": [{"expr": "factor_ic", "refId": "A", "legendFormat": "{{ factor }}"}]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "DB write latency",
+      "gridPos": {"x": 0, "y": 12, "w": 12, "h": 6},
+      "targets": [
+        {"expr": "histogram_quantile(0.5, rate(db_write_ms_bucket[1m]))", "refId": "p50", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.99, rate(db_write_ms_bucket[1m]))", "refId": "p99", "legendFormat": "p99"}
+      ]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Write queue depth",
+      "gridPos": {"x": 12, "y": 12, "w": 12, "h": 6},
+      "targets": [{"expr": "write_queue_depth", "refId": "A"}]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Combined P&L today",
+      "gridPos": {"x": 0, "y": 18, "w": 12, "h": 6},
+      "targets": [
+        {"expr": "realized_pnl_today + unrealized_pnl_today", "refId": "combined", "legendFormat": "combined"},
+        {"expr": "realized_pnl_today", "refId": "realized", "legendFormat": "realized"},
+        {"expr": "unrealized_pnl_today", "refId": "unrealized", "legendFormat": "unrealized"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}}
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Memory RSS over time",
+      "gridPos": {"x": 12, "y": 18, "w": 12, "h": 6},
+      "targets": [{"expr": "memory_rss_mb", "refId": "A", "legendFormat": "rss MB"}],
+      "fieldConfig": {"defaults": {"unit": "decmbytes"}}
+    },
+    {
+      "id": 12, "type": "stat", "title": "Open positions (now)",
+      "gridPos": {"x": 0, "y": 24, "w": 6, "h": 4},
+      "targets": [{"expr": "open_positions", "refId": "A"}]
+    },
+    {
+      "id": 13, "type": "stat", "title": "Unrealized P&L",
+      "gridPos": {"x": 6, "y": 24, "w": 6, "h": 4},
+      "targets": [{"expr": "unrealized_pnl_today", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "currencyUSD"}}
+    },
+    {
+      "id": 14, "type": "stat", "title": "Tick period (p50, ms)",
+      "gridPos": {"x": 12, "y": 24, "w": 6, "h": 4},
+      "targets": [{"expr": "histogram_quantile(0.5, rate(tick_period_ms_bucket[5m]))", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "ms"}}
+    },
+    {
+      "id": 15, "type": "stat", "title": "Tick period (p99, ms)",
+      "gridPos": {"x": 18, "y": 24, "w": 6, "h": 4},
+      "targets": [{"expr": "histogram_quantile(0.99, rate(tick_period_ms_bucket[5m]))", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "ms"}}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# TRA Trading — Caddy reverse proxy (P.55).
+#
+# Caddy provisions + renews a Let's Encrypt certificate for $DOMAIN
+# automatically (ports 80 + 443 must be reachable and the DNS A
+# record must point at this VM before first start). WebSocket
+# upgrades (/ws) are proxied natively — no extra config needed.
+
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:8000
+}

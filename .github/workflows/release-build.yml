@@ -1,0 +1,144 @@
+name: Release build (PyInstaller)
+
+# Triggers: any push of a v* tag, or manual dispatch from the Actions tab.
+# The job builds the desktop bundle with the existing tra_trading.spec
+# on Windows + macOS + Linux runners and uploads the artifacts.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Build label (appears in artifact name; defaults to commit SHA)"
+        required: false
+
+jobs:
+  build:
+    name: ${{ matrix.os }} bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact_suffix: windows-x64
+            ext: .exe
+          - os: macos-latest
+            artifact_suffix: macos-x64
+            ext: ""
+          - os: ubuntu-latest
+            artifact_suffix: linux-x64
+            ext: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install uv
+        run: pip install --upgrade pip uv
+
+      - name: Sync backend deps
+        working-directory: backend
+        run: uv sync --all-extras
+
+      - name: Sync frontend deps
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      # vite.config.ts writes the bundle straight into backend/app/web_static,
+      # which is what the PyInstaller spec bundles. (A copy step from
+      # frontend/dist used to follow; that folder is never produced.)
+      - name: Build frontend bundle
+        working-directory: frontend
+        run: pnpm build
+
+      - name: Run backend tests (sanity)
+        working-directory: backend
+        run: uv run pytest -q -m "not slow and not live"
+
+      - name: PyInstaller bundle
+        working-directory: backend
+        run: uv run pyinstaller tra_trading.spec --clean --noconfirm
+
+      - name: Compute label
+        id: label
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.label }}" ]; then
+            echo "label=${{ github.event.inputs.label }}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ github.ref_name }}" ] && [[ "${{ github.ref_type }}" == "tag" ]]; then
+            echo "label=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "label=$(echo ${{ github.sha }} | cut -c1-7)" >> "$GITHUB_OUTPUT"
+          fi
+
+      # P.41.E F11 — compute SHA-256 alongside the .exe so recipients
+      # can verify integrity. Per P.37 canonical-installer convention.
+      - name: Compute SHA-256
+        shell: bash
+        working-directory: backend/dist
+        run: |
+          BIN="TraTrading${{ matrix.ext }}"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$BIN" > "$BIN.SHA256SUMS"
+          elif command -v shasum >/dev/null 2>&1; then
+            shasum -a 256 "$BIN" > "$BIN.SHA256SUMS"
+          else
+            # Windows runner — use certutil as fallback
+            certutil -hashfile "$BIN" SHA256 \
+              | grep -v 'CertUtil\|hash of' \
+              | tr -d ' \r' \
+              | awk -v f="$BIN" 'NF{print $0"  "f}' > "$BIN.SHA256SUMS"
+          fi
+          cat "$BIN.SHA256SUMS"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TraTrading-${{ steps.label.outputs.label }}-${{ matrix.artifact_suffix }}
+          path: |
+            backend/dist/TraTrading${{ matrix.ext }}
+            backend/dist/TraTrading${{ matrix.ext }}.SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Attach binaries to release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create release with binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true

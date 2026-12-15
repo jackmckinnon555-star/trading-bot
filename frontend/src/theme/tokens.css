@@ -1,0 +1,148 @@
+/* Bloomberg-style design tokens — single source of truth.
+ * Color choices match the LinkedIn screenshots:
+ *  - amber #f5a623 chip color for confidence tier
+ *  - magenta #d34cff border accent for AI Lab events
+ *  - signal greens/reds tuned for tabular numerics on near-black background
+ */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/IBMPlexMono-Bold.woff2") format("woff2");
+}
+
+:root {
+  /* ── Core surfaces ─────────────────────────────────────────────────── */
+  --bg-base: #0a0a0a;
+  --bg-panel: #0e0f12;
+  --bg-panel-elevated: #14161b;
+  --bg-row-hover: #1a1d23;
+  --bg-row-stripe: #101216;
+
+  /* ── Borders / dividers ────────────────────────────────────────────── */
+  --border-subtle: #1f2229;
+  --border-default: #2a2e37;
+  --border-strong: #3a3f4a;
+
+  /* ── Text ──────────────────────────────────────────────────────────── */
+  --text-primary: #e6e7ea;
+  --text-secondary: #a0a4ad;
+  --text-tertiary: #82868f;  /* P.64.B — bumped from #6b6f78 (~3.9:1) to clear WCAG-AA 4.5:1 on panel bg for small labels */
+  --text-disabled: #3f434b;
+
+  /* ── Numeric / signal palette (tabular only) ───────────────────────── */
+  --pos-strong: #2ecc71;     /* >+1% */
+  --pos: #1ea556;
+  --pos-weak: #1c7c47;
+  --neutral: #888c92;
+  --neg-weak: #a94a4a;
+  --neg: #d34c4c;
+  --neg-strong: #ff4d4d;     /* <-1% */
+
+  /* ── Accents ───────────────────────────────────────────────────────── */
+  --amber: #f5a623;          /* confidence tier, warnings */
+  --amber-soft: rgba(245, 166, 35, 0.18);
+  --magenta: #d34cff;        /* AI Lab events */
+  --cyan: #4ad6ff;           /* PING, info */
+  --violet: #8a7dff;
+  --gold: #c7a35a;
+
+  /* ── Chip colors ───────────────────────────────────────────────────── */
+  --chip-ok: rgba(46, 204, 113, 0.16);
+  --chip-ok-text: #2ecc71;
+  --chip-warn: rgba(245, 166, 35, 0.18);
+  --chip-warn-text: #f5a623;
+  --chip-err: rgba(255, 77, 77, 0.18);
+  --chip-err-text: #ff8a8a;
+  --chip-info: rgba(74, 214, 255, 0.14);
+  --chip-info-text: #4ad6ff;
+  --chip-neutral: rgba(160, 164, 173, 0.12);
+  --chip-neutral-text: #a0a4ad;
+
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", "Consolas",
+    "Menlo", monospace;
+  /* P.41.L — sans stack for disclaimer text. Previously the dashboard
+   * applied `font-style: italic` to lower-panel disclaimers without a
+   * matching font-family, so they inherited `--font-mono` and rendered
+   * as monospace italic. On Windows this fell back to a serif italic
+   * that operators described as "cursive". This token gives those
+   * disclaimers a clean modern sans italic. */
+  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "Helvetica Neue", "Arial", sans-serif;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-base: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 28px;
+  --fs-3xl: 40px;
+
+  --lh-tight: 1.1;
+  --lh-normal: 1.4;
+  --lh-relaxed: 1.6;
+
+  /* ── Spacing (4-px rhythm) ─────────────────────────────────────────── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* ── Radii ─────────────────────────────────────────────────────────── */
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 6px;
+
+  /* ── Shadows ───────────────────────────────────────────────────────── */
+  --shadow-panel: 0 1px 0 0 rgba(255, 255, 255, 0.02) inset;
+  --shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.6);
+
+  /* ── Layout ────────────────────────────────────────────────────────── */
+  --frame-footer-h: 28px;
+  --frame-header-h: 36px;
+  --content-max-w: 1920px;
+
+  /* ── Animation ─────────────────────────────────────────────────────── */
+  --t-fast: 80ms;
+  --t-base: 160ms;
+  --t-slow: 280ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── Z-index ───────────────────────────────────────────────────────── */
+  --z-banner: 50;
+  --z-modal: 100;
+  --z-palette: 110;
+  --z-toast: 120;
+}
+
+/* High-contrast mode for users who request it. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-secondary: #c8cad0;
+    --border-default: #4a4f5a;
+  }
+}
+
+/* Honour reduced-motion. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+  }
+}

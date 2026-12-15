@@ -1,0 +1,31 @@
+# Workspace root — actual deps live in backend/pyproject.toml
+[project]
+name = "trading-bot-workspace"
+version = "0.1.0"
+description = "Algorithmic day trading bot — workspace root"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["backend/alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "B", "UP", "PIE", "T20", "RUF", "S", "C4", "PT", "RET", "SIM"]
+# E501 (line length) ignored DELIBERATELY:
+#   The codebase has many docstring/audit-row payloads that read better
+#   slightly over 100 chars than reflowed. ruff format handles
+#   programmatic indentation; line-length=100 is the formatter target,
+#   not a lint hard cap. (P.41.E F15 — was undocumented before.)
+# S101: assert is used heavily in production for invariants we want to fail-loud.
+# S311: pseudo-random is fine for synthetic data + trade IDs (not crypto).
+# B008: FastAPI Depends(...) in defaults is idiomatic.
+ignore = ["E501", "S101", "S311", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/tests/**/*.py" = ["S101", "S105", "S106", "S311", "ARG", "PT001"]
+"backend/scripts/**/*.py" = ["T201", "T203"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

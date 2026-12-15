@@ -1,0 +1,5 @@
+{
+  "_comment": "P.49 — built-in Alpaca DATA-ONLY key (paper account). Copy this file to 'builtin_data_key.json' (which is gitignored) and fill in a PAPER key + secret before building the installer. Never commit the real-valued file. The bundled key is used ONLY as a market-data source for DEMO live prices; it can never place trades (AlpacaClient data_only). A user's own key, if set in Settings, always takes precedence.",
+  "key": "",
+  "secret": ""
+}

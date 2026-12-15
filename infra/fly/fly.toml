@@ -1,0 +1,75 @@
+# Fly.io deploy — shared-cpu-1x, single-region, WS-native networking.
+# Plan §2.4: ~$25/mo (machine + Postgres free tier).
+#
+# Deploy from the repo root:
+#   fly auth login
+#   fly apps create trading-bot               # one-time
+#   fly secrets set ALPACA_KEY=... \
+#                   ALPACA_SECRET=... \
+#                   ANTHROPIC_KEY=... \
+#                   FINNHUB_KEY=...
+#   fly deploy --config infra/fly/fly.toml
+#
+# WS upgrade: Fly's proxy honors the standard Upgrade/Connection headers,
+# so /ws works without any extra concurrency.handler config.
+
+app = "trading-bot"
+primary_region = "iad"
+
+[build]
+  # Top-level Dockerfile bundles frontend + backend in one image and
+  # serves both on port 8000. The path is relative to the repo root,
+  # which is the build context Fly uses by default.
+  dockerfile = "Dockerfile"
+
+[env]
+  ALPACA_PAPER = "true"
+  LIVE_TRADING_ENABLED = "0"
+  LOG_LEVEL = "INFO"
+  CORS_ORIGINS = "https://trading-bot.fly.dev"
+  # Tells the FastAPI factory to serve the React bundle from
+  # app/web_static (built in the Dockerfile's fe-build stage).
+  SERVE_FRONTEND = "true"
+
+[[services]]
+  internal_port = 8000
+  protocol = "tcp"
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 100
+
+  # WS-friendly health check — Fly's TCP probe is plenty; an HTTP probe
+  # against /api/health adds load every 15s without buying us much.
+  [[services.tcp_checks]]
+    interval = "15s"
+    timeout = "2s"
+    grace_period = "30s"
+
+  # Optional richer probe — uncomment after first successful deploy.
+  # [[services.http_checks]]
+  #   interval = "30s"
+  #   timeout = "3s"
+  #   grace_period = "60s"
+  #   method = "get"
+  #   path = "/api/health"
+  #   protocol = "http"
+  #   tls_skip_verify = false
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- P.77.A: raster favicon - the standalone app window (Edge/Chrome
+         app mode) takes its TASKBAR icon from the page favicon, and
+         Chromium won't rasterize the SVG for that surface. -->
+    <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="TRA Trading — multi-strategy algorithmic trading platform." />
+    <title>TRA Trading</title>
+    <!-- Preload IBM Plex Mono so the dashboard renders without a FOUT.
+         Falls back to ui-monospace if the woff2 hasn't been added yet. -->
+    <link
+      rel="preload"
+      href="/fonts/IBMPlexMono-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/IBMPlexMono-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

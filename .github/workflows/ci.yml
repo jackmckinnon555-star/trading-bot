@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv
+        run: pip install --upgrade pip uv
+      - name: Sync deps
+        working-directory: backend
+        run: uv sync --all-extras
+      # P.41.E F10 — backend lint + type-check before pytest. Catches
+      # static issues that pytest can't (unused imports, type drift).
+      # P.99 — the gate is real errors only: pyflakes (F) + syntax (E9).
+      # No format check: the tree was never ruff-formatted, and a mass
+      # reformat isn't worth the churn.
+      - name: Ruff lint (F, E9)
+        working-directory: backend
+        run: uv run ruff check app scripts tests --select F,E9
+      - name: Pytest
+        working-directory: backend
+        run: uv run pytest -q -m "not slow and not live"
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        working-directory: frontend
+        run: pnpm tsc --noEmit
+      - name: Lint
+        working-directory: frontend
+        run: pnpm lint
+      - name: Vitest
+        working-directory: frontend
+        run: pnpm vitest run
+      - name: Build
+        working-directory: frontend
+        run: pnpm build
